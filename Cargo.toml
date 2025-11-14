@@ -1,0 +1,80 @@
+[package]
+name = "snailcall"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "snailcall"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "snailcall"
+path = "src/main.rs"
+
+[dependencies]
+tokio = { version = "1", features = ["full"] }
+opus = "0.3.0"
+rand = "0.9"
+nnnoiseless = "0.5"
+rubato = "0.16"
+kasia-interface = { git = "https://github.com/wigwagwent/Kaspa-By-Example.git", rev = "36c21b5", features = ["phone"] }
+kbe-kas-client = { git = "https://github.com/wigwagwent/Kaspa-By-Example.git", rev = "36c21b5" }
+kaspa-wallet-core = { git = "https://github.com/kaspanet/rusty-kaspa.git", rev = "7282223" }
+kaspa-bip32 = { git = "https://github.com/kaspanet/rusty-kaspa.git", rev = "7282223" }
+kaspa-addresses = { git = "https://github.com/kaspanet/rusty-kaspa.git", rev = "7282223" }
+kaspa-consensus-core = { git = "https://github.com/kaspanet/rusty-kaspa.git", rev = "7282223" }
+kaspa-consensus-client = { git = "https://github.com/kaspanet/rusty-kaspa.git", rev = "7282223" }
+kaspa-wrpc-client = { git = "https://github.com/kaspanet/rusty-kaspa.git", rev = "7282223" }
+async-channel = "2.5.0"
+
+egui = "0.33"
+log = "0.4"
+cocoon = { version = "0.4.3", features = [] }
+serde_json = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+anyhow = "1.0"
+
+keyring = "3.6"
+argon2 = "0.5"
+hex = "0.4"
+redb = "3.1.0"
+rodio = { version = "0.21", optional = false }
+
+# Should make android only
+# Needed due to the fact native keyboard does not work on android
+egui_keyboard = "0.5.0"
+
+# Desktop
+[target.'cfg(not(target_os = "android"))'.dependencies]
+eframe = { version = "0.33", default-features = true }
+env_logger = "0.11"
+
+
+# Android
+[target.'cfg(target_os = "android")'.dependencies]
+eframe = { version = "0.33", default-features = false, features = [
+    "android-game-activity",
+    "default_fonts",
+    "wgpu",
+] }
+wgpu = { version = "27.0.1", features = ["vulkan", "gles" ] }
+winit = "0.30"
+android_logger = "0.13"
+
+# Needed to fix a android build error for native kaspa libraries
+[patch.crates-io]
+intertrait = { git = "https://github.com/ghost-wallet/intertrait", package = "intertrait" }
+kaspa-hashes = { git = "https://github.com/wigwagwent/rusty-kaspa", branch = "android", package = "kaspa-hashes" }
+kaspa-utils = { git = "https://github.com/wigwagwent/rusty-kaspa", branch = "android", package = "kaspa-utils" }
+
+[patch."https://github.com/kaspanet/rusty-kaspa.git"]
+intertrait = { git = "https://github.com/ghost-wallet/intertrait", package = "intertrait" }
+kaspa-hashes = { git = "https://github.com/wigwagwent/rusty-kaspa", branch = "android", package = "kaspa-hashes" }
+kaspa-utils = { git = "https://github.com/wigwagwent/rusty-kaspa", branch = "android", package = "kaspa-utils" }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true 
+
